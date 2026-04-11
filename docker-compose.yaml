@@ -1,0 +1,26 @@
+
+
+services:
+  # 1. The Database Container
+  mysql-db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: hrms_db
+      MYSQL_ROOT_PASSWORD: rootpassword
+    ports:
+      - "3307:3306" # Maps the container's 3306 to your Mac's 3307 so it doesn't clash with your local DB
+
+  # 2. Your Spring Boot Container
+  api:
+    image: hrms-backend:1.0
+    ports:
+      - "8080:8080"
+    environment:
+      # 🚨 This overrides your application.properties! It tells Java to look for 'mysql-db' instead of 'localhost'
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-db:3306/hrms_db
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: rootpassword
+      # Tell Hibernate to automatically create the 9 tables in this fresh database
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update 
+    depends_on:
+      - mysql-db # Don't start Java until the DB is ready!
